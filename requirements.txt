@@ -1,0 +1,6 @@
+# Python 3.10 - 3.13 recommended (Windows 10/11)
+starlink-grpc-core>=1.2
+requests>=2.31
+numpy>=1.24
+matplotlib>=3.7
+pillow>=10.0

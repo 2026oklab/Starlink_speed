@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local secrets / settings
+.env
+config/local.json
+config/*.local.json
+
+# Large / private inputs (do not commit raw survey photos by default)
+sample_images/*
+!sample_images/README.md
+tools/speedtest.exe
+tools/*.zip
+tools/*.md
+!tools/README.md
+
+# Temporary
+*.tmp
+results/**/_tmp/

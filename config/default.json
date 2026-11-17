@@ -1,0 +1,72 @@
+{
+  "_comment": "Default measurement settings. To change settings, copy this file to config/local.json and edit only the keys you need (local.json overrides default.json and is not committed).",
+
+  "dish_grpc_target": "192.168.100.1:9200",
+  "dish_status_interval_s": 1.0,
+  "dish_history_poll_s": 60,
+
+  "ping_targets": [
+    {"label": "dish_local",   "host": "192.168.100.1", "method": "icmp", "interval_s": 1.0},
+    {"label": "starlink_gw",  "host": "100.64.0.1",    "method": "icmp", "interval_s": 0.2},
+    {"label": "cloudflare",   "host": "1.1.1.1",       "method": "icmp", "interval_s": 0.2},
+    {"label": "google_dns",   "host": "8.8.8.8",       "method": "icmp", "interval_s": 1.0},
+    {"label": "cloudflare_tcp", "host": "1.1.1.1", "port": 443, "method": "tcp", "interval_s": 1.0}
+  ],
+  "ping_timeout_ms": 1000,
+
+  "wifi_poll_s": 5,
+
+  "speed_server_base": "https://speed.cloudflare.com",
+
+  "plan": {
+    "idle_before_s": 60,
+    "web_latency_repeats": 3,
+    "web_latency_hosts": ["api.openai.com", "chatgpt.com", "www.google.com", "speed.cloudflare.com"],
+    "throughput_rounds": 2,
+    "download_multi": {"streams": 4, "duration_s": 15},
+    "download_single": {"streams": 1, "duration_s": 15},
+    "upload_multi": {"streams": 4, "duration_s": 15},
+    "upload_single": {"streams": 1, "duration_s": 15},
+    "image_sizes_mb": [0.3, 1.0, 3.0, 6.0],
+    "image_repeats": 3,
+    "image_download": true,
+    "real_image_upload": true,
+    "openai_vision_repeats": 3,
+    "ookla_runs": 1,
+    "idle_after_s": 60
+  },
+
+  "quick_plan": {
+    "idle_before_s": 20,
+    "web_latency_repeats": 2,
+    "throughput_rounds": 1,
+    "download_multi": {"streams": 4, "duration_s": 10},
+    "download_single": {"streams": 1, "duration_s": 0},
+    "upload_multi": {"streams": 4, "duration_s": 10},
+    "upload_single": {"streams": 1, "duration_s": 0},
+    "image_sizes_mb": [1.0, 3.0],
+    "image_repeats": 2,
+    "openai_vision_repeats": 1,
+    "ookla_runs": 0,
+    "idle_after_s": 20
+  },
+
+  "openai": {
+    "_comment": "Optional. Runs only when the OPENAI_API_KEY environment variable is set. Change model to the one the 'disaster survey assistant' actually uses.",
+    "enabled": true,
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "image_max_px": 1024,
+    "jpeg_quality": 85,
+    "prompt": "これは災害調査の現場写真です。写っている被害状況を日本語で2文以内で要約してください。",
+    "timeout_s": 90
+  },
+
+  "ookla": {
+    "_comment": "Optional. Put speedtest.exe (Ookla Speedtest CLI) in tools/ or PATH.",
+    "enabled": true,
+    "timeout_s": 150
+  },
+
+  "ntp_servers": ["ntp.nict.jp", "time.google.com", "pool.ntp.org"]
+}

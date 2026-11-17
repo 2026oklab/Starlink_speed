@@ -1,0 +1,16 @@
+{
+  "speed_server_base": "http://127.0.0.1:8765",
+  "ping_targets": [
+    {"label": "starlink_gw", "host": "127.0.0.1", "port": 8765, "method": "tcp", "interval_s": 0.2},
+    {"label": "cloudflare", "host": "127.0.0.1", "port": 8765, "method": "tcp", "interval_s": 0.5}
+  ],
+  "dish_grpc_target": "127.0.0.1:9",
+  "plan": {
+    "idle_before_s": 5, "web_latency_repeats": 1, "web_latency_hosts": ["localhost"],
+    "throughput_rounds": 1,
+    "download_multi": {"streams": 4, "duration_s": 4}, "download_single": {"streams": 1, "duration_s": 3},
+    "upload_multi": {"streams": 4, "duration_s": 4}, "upload_single": {"streams": 1, "duration_s": 3},
+    "image_sizes_mb": [0.3, 1.0, 3.0], "image_repeats": 2, "openai_vision_repeats": 0,
+    "ookla_runs": 0, "idle_after_s": 5
+  }
+}
