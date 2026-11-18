@@ -4,6 +4,7 @@ JACIC 研究助成「スマホ上の ChatGPT を中心とした **災害調査�
 
 - **何を測るか**: 空の開け具合（開空率）を変えたときの、上り/下り速度・遅延・パケットロス・通信断・**写真1枚を送るのにかかる時間**・ChatGPT(OpenAI API) の応答時間など
 - **どこで測るか**: Windows 10/11 のノート PC（Starlink の Wi-Fi に接続）
+- **リポジトリ**: https://github.com/2026oklab/Starlink_speed （研究室オーガナイゼーション。書き込みにはメンバー権限が必要）
 - **結果はどこに**: [`results/README.md`](results/README.md)（一覧と散布図）と `results/trials/<試行ID>/report.md`（試行ごとのレポート）。GitHub 上でそのまま閲覧できます。
 
 > 当日の手順は **[docs/EXPERIMENT_PROTOCOL.md](docs/EXPERIMENT_PROTOCOL.md)**、記録される全変数の意味は **[docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md)**、背景と考え方は **[docs/BACKGROUND.md](docs/BACKGROUND.md)** を参照してください。
@@ -17,7 +18,7 @@ JACIC 研究助成「スマホ上の ChatGPT を中心とした **災害調査�
 2. **Git for Windows**（https://git-scm.com/download/win ）
 3. このリポジトリを取得
    ```bash
-   git clone https://github.com/kaityou-okapi/Starlink_speed.git
+   git clone https://github.com/2026oklab/Starlink_speed.git
    ```
 4. フォルダ内の **`setup_windows.bat`** をダブルクリック（必要なパッケージを `.venv` に入れます）
 5. （任意）Ookla Speedtest CLI の `speedtest.exe` を `tools\` に置く → [tools/README.md](tools/README.md)
