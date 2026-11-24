@@ -68,5 +68,47 @@
     "timeout_s": 150
   },
 
-  "ntp_servers": ["ntp.nict.jp", "time.google.com", "pool.ntp.org"]
+  "ntp_servers": ["ntp.nict.jp", "time.google.com", "pool.ntp.org"],
+
+  "lidar": {
+    "_comment": "Optional. Used automatically when a Unitree L2 (Ethernet, PC IP 192.168.1.2) or L1 (USB) is sending data. model: auto | l2 | l1. mount: dish_center = LiDAR on the centre of the dish plate (its axis boresight_axis_lidar, in LiDAR coordinates, is the dish boresight) | beside = LiDAR next to the dish, plate found by a plane fit (origin: dish = sky grid centred on that plate). origin_offset_m = [x,y,z] in the LiDAR frame overrides the origin. fov_min_el_deg = lowest elevation the sensor sees in its own frame (sky below it on a tilted LiDAR is 'unobserved'). heading (true bearing of the LiDAR x axis) is asked at the start of a trial or derived from the dish-reported azimuth. Normal use: `lidar scan` with the LiDAR on the dish, remove it, then `run` attaches the newest scan of the same site within scan_max_age_h; live_during_trial = keep recording during the trial instead.",
+    "enabled": true,
+    "model": "auto",
+    "l2": {"local_ip": "0.0.0.0", "local_port": 6201},
+    "l1": {"port": null, "baud": 2000000},
+    "mount": "dish_center",
+    "live_during_trial": false,
+    "scan_max_age_h": 3,
+    "boresight_axis_lidar": [0, 0, 1],
+    "fov_min_el_deg": {"l2": -5, "l1": 0},
+    "prescan_s": 8,
+    "origin": "dish",
+    "origin_offset_m": null,
+    "dish_hint_m": null,
+    "self_exclude_radius_m": 0.3,
+    "max_range_m": 60,
+    "grid_step_deg": 2,
+    "el_min_deg": -10,
+    "occupied_threshold": 0.25,
+    "window_s": 5,
+    "cloud_voxel_m": 0.1,
+    "save_cloud": true
+  },
+
+  "satellites": {
+    "_comment": "Starlink positions from CelesTrak TLEs (cache/tle/). Usable satellite = elevation >= min_elevation_deg and within dish_fov_half_deg of the dish boresight.",
+    "enabled": true,
+    "tle_url": "https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle",
+    "tle_max_age_h": 12,
+    "min_elevation_deg": 25,
+    "dish_fov_half_deg": 55,
+    "min_alt_km": 330,
+    "max_alt_km": 620
+  },
+
+  "dish_map": {
+    "_comment": "Orientation of the dish obstruction map (centre = zenith, north up). The report shows LiDAR/map agreement for both east_right true/false; set it to the one that matches.",
+    "east_right": true,
+    "max_theta_deg": null
+  }
 }

@@ -6,3 +6,6 @@
 *.json text eol=lf
 *.png binary
 *.jpg binary
+*.ply binary
+*.npz binary
+*.tle text eol=lf

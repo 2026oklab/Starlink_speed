@@ -4,11 +4,17 @@ Background (whole trial):
   * dish status every 1 s + dish 1-Hz history buffer   -> dish_status.csv, dish_history.csv
   * ping / TCP probes (5 Hz to gateway & 1.1.1.1)      -> ping.csv
   * Wi-Fi link state every 5 s (Windows)               -> wifi.csv
+  * LiDAR: normally the sky is scanned BEFORE the trial (`lidar scan`, LiDAR
+    on the dish) and the LiDAR is removed; the newest scan of the same site
+    is copied into the trial. Live recording during the trial only with
+    --lidar-live or lidar.live_during_trial      -> lidar_status.csv
 Foreground sequence:
   idle -> HTTPS latency -> download/upload (multi & single stream) x rounds
   -> image upload/download -> real photos -> OpenAI vision (opt) -> Ookla (opt) -> idle
 End:
-  obstruction map, dish history statistics, location, metadata, report.
+  obstruction map, dish history statistics, location, LiDAR environment
+  record (lidar_env.json ...), metadata, report. The report joins all of
+  this with Starlink satellite positions (conditions.py).
 """
 from __future__ import annotations
 
@@ -18,7 +24,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import apps, dish as dishmod, netinfo, throughput
+from . import apps, dish as dishmod, lidar as lidarmod, netinfo, satellites, throughput
 from .common import (CONFIG_DIR, EVENT_FIELDS, SAMPLE_IMAGES_DIR, TRIALS_DIR, CsvLog, Phase,
                      deep_merge, iso_local, load_config, log, read_json, slugify, write_json)
 from .ping import PING_FIELDS, PingLogger
@@ -57,11 +63,14 @@ META_QUESTIONS = [
     ("power_source", "Starlink電源", "", "AC / portable_battery / car / generator"),
     ("latitude", "緯度 (任意, 例 35.6812)", "", ""),
     ("longitude", "経度 (任意, 例 139.7671)", "", ""),
+    ("lidar_position", "LiDAR の設置位置 (スキャン時)", "アンテナ面中央", "アンテナ面中央 / 横置き(位置を記入)"),
+    ("lidar_heading_deg", "LiDAR 前方(x軸)の方位 [度, 北=0 時計回り] (空欄=アンテナの向きから自動推定)", "", ""),
     ("notes", "メモ", "", ""),
 ]
+LIDAR_KEYS = ("lidar_position", "lidar_heading_deg")
 
 
-def collect_metadata(args) -> Dict[str, Any]:
+def collect_metadata(args, with_lidar: bool = False) -> Dict[str, Any]:
     last = read_json(LAST_META, {}) or {}
     meta: Dict[str, Any] = {}
     preset = {k: getattr(args, k, None) for k, *_ in META_QUESTIONS}
@@ -69,6 +78,8 @@ def collect_metadata(args) -> Dict[str, Any]:
     if interactive:
         print("\n=== 試行メタデータ入力 (Enter で [ ] 内の値を採用) ===")
     for key, prompt, default, hint in META_QUESTIONS:
+        if key in LIDAR_KEYS and not with_lidar and preset.get(key) in (None, ""):
+            continue
         if preset.get(key) not in (None, ""):
             meta[key] = preset[key]
             continue
@@ -85,7 +96,7 @@ def collect_metadata(args) -> Dict[str, Any]:
         meta[key] = ans if ans else dflt
     while not meta.get("site_id"):
         meta["site_id"] = input("地点IDは必須です: ").strip() if interactive else "site"
-    for k in ("sky_open_ratio_pct", "pc_distance_m", "latitude", "longitude"):
+    for k in ("sky_open_ratio_pct", "pc_distance_m", "latitude", "longitude", "lidar_heading_deg"):
         v = meta.get(k)
         if isinstance(v, str) and v.strip():
             try:
@@ -124,7 +135,36 @@ def run(args) -> Optional[Path]:
     cfg = load_config(args.config)
     plan = _plan(cfg, args.quick)
     est = estimate(plan)
-    meta = collect_metadata(args)
+    lcfg = lidarmod.lidar_config(cfg)
+    lidar_src = None
+    use_lidar = lcfg.get("enabled", True) and not getattr(args, "no_lidar", False)
+    live = use_lidar and (lcfg.get("live_during_trial", False) or getattr(args, "lidar_live", False))
+    if live:
+        log("LiDAR を確認中...")
+        lidar_src, msg = lidarmod.open_source(lcfg)
+        log(f"  LiDAR: {msg}" if lidar_src else f"  LiDAR なしで続行 ({msg})")
+    scfg = cfg.get("satellites", {})
+    if scfg.get("enabled", True):
+        # fetch Starlink TLEs in the background (cached in cache/tle/)
+        threading.Thread(target=satellites.fetch_tle, daemon=True,
+                         args=(scfg.get("tle_url"), scfg.get("tle_max_age_h", 12))).start()
+    recent_scan = use_lidar and lidarmod.SCANS_DIR.exists() and any(
+        time.time() - p.stat().st_mtime < float(lcfg.get("scan_max_age_h", 3)) * 3600
+        for p in lidarmod.SCANS_DIR.glob("*/lidar_scan_meta.json"))
+    meta = collect_metadata(args, with_lidar=lidar_src is not None or bool(recent_scan))
+    scan_dir = None
+    if use_lidar and lidar_src is None:
+        scan_dir = Path(args.lidar_scan) if getattr(args, "lidar_scan", None) else \
+            lidarmod.find_scan(meta["site_id"], float(lcfg.get("scan_max_age_h", 3)))
+        if scan_dir is not None:
+            sm = read_json(scan_dir / "lidar_scan_meta.json", {}) or {}
+            log(f"LiDAR スキャン {scan_dir.name} ({sm.get('scan_start_local', '')[11:19]} 取得, "
+                f"{sm.get('seconds')} 秒) をこの試行に取り込みます")
+            if not args.no_prompt and input("  よろしいですか? [Y/n]: ").strip().lower() in ("n", "no"):
+                scan_dir = None
+        elif not args.no_prompt:
+            log(f"  地点 {meta['site_id']} の LiDAR スキャン (直近 {lcfg.get('scan_max_age_h', 3)} 時間) はありません"
+                " — LiDAR なしで計測します")
 
     t_start = time.time()
     stamp = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -142,7 +182,7 @@ def run(args) -> Optional[Path]:
 
     # ---- static info
     info: Dict[str, Any] = {"trial_id": trial_id, "start_unix": t_start, "start_local": iso_local(t_start),
-                            "tool_version": "1.0", "quick": bool(args.quick), "plan": plan,
+                            "tool_version": "1.1", "quick": bool(args.quick), "plan": plan,
                             "metadata": meta}
     log("PC情報・時計ずれ(NTP)を取得中...")
     info["pc"] = netinfo.pc_info()
@@ -166,6 +206,12 @@ def run(args) -> Optional[Path]:
                 "アンテナ情報なしで続行します。")
     else:
         log("  注意: starlink-grpc-core 未インストール。アンテナ情報なしで続行します。")
+    if scan_dir is not None:
+        try:
+            lidarmod.attach_scan(scan_dir, out)
+            info["lidar"] = {"mode": "pre_trial_scan", "scan": scan_dir.name}
+        except Exception as e:  # noqa: BLE001
+            log(f"  LiDAR スキャンの取り込みに失敗: {e.__class__.__name__}: {e}")
     write_json(out / "metadata.json", info)
 
     # ---- background loggers
@@ -182,6 +228,17 @@ def run(args) -> Optional[Path]:
     if netinfo.IS_WINDOWS:
         threads.append(netinfo.WifiLogger(CsvLog(out / "wifi.csv", netinfo.WIFI_FIELDS), phase, stop,
                                           cfg["wifi_poll_s"]))
+    lrec = lthread = None
+    if lidar_src is not None:
+        lrec = lidarmod.Recorder(lcfg, lidar_src.name)
+        ds = info.get("dish_start") or {}
+        if meta.get("lidar_heading_deg") is not None and ds.get("direction_azimuth") is not None:
+            lrec.boresight_hint = (float(meta["lidar_heading_deg"]), float(ds["direction_azimuth"]),
+                                   float(ds["direction_elevation"]))
+        lthread = lidarmod.LidarLogger(lidar_src, lrec, CsvLog(out / "lidar_status.csv", lidarmod.STATUS_FIELDS),
+                                       phase, stop)
+        threads.append(lthread)
+        log(f"LiDAR 記録開始 ({lidar_src.name}) — 計測中はアンテナと LiDAR の周りに立たないでください")
     for th in threads:
         th.start()
 
@@ -207,6 +264,22 @@ def run(args) -> Optional[Path]:
                 pass
         if dish is not None:
             dish.close()
+        if lrec is not None:
+            log("LiDAR の環境記録を保存中...")
+            try:
+                az, el = lidarmod.dish_reported_direction(out)
+                env = lidarmod.finalize(lrec, out, meta.get("lidar_heading_deg"), az, el,
+                                        extra={"lidar_position": meta.get("lidar_position")})
+                info["lidar"] = {"source": lidar_src.name, "seconds": env.get("seconds"),
+                                 "dish_found": env.get("dish_found"), "heading_source": env.get("heading_source"),
+                                 "error": lthread.error}
+                log(f"  開空率(25°以上) {env.get('lidar_open_above_25deg_pct')} %  "
+                    f"アンテナ視野内 {env.get('lidar_open_fov_pct', '-')} %  "
+                    f"アンテナ傾き {str(env.get('dish_tilt_deg')) + '°' if env.get('dish_found') else '不明 (面を検出できず)'}"
+                    f" 方位 {env.get('dish_boresight_az_deg', '-')}°")
+            except Exception as e:  # noqa: BLE001
+                info["lidar"] = {"source": lidar_src.name, "error": f"{e.__class__.__name__}: {e}"}
+                log(f"  LiDAR 保存エラー: {e.__class__.__name__}: {e}")
         info.update({"end_unix": t_end, "end_local": iso_local(t_end),
                      "duration_s": round(t_end - t_start, 1), "aborted": aborted,
                      "ping_counts": {p.t["label"]: {"sent": p.sent, "received": p.received}
@@ -362,7 +435,14 @@ def _print_summary(s: Dict[str, Any]) -> None:
             ("image_up_3MB_s", "3MB写真 送信 秒"), ("photos10_3MB_s", "3MB写真10枚 送信目安 秒"),
             ("gw_rtt_median_ms", "GW遅延 中央値 ms"), ("gw_rtt_p95_ms", "GW遅延 p95 ms"),
             ("gw_loss_pct", "GW パケットロス %"), ("dish_outage_s", "アンテナ断(100%ロス) 秒"),
-            ("dish_fraction_obstructed", "アンテナ判定 遮蔽率"), ("openai_ttft_ms", "OpenAI TTFT ms"),
+            ("dish_fraction_obstructed", "アンテナ判定 遮蔽率"),
+            ("lidar_open_above_25deg_pct", "LiDAR 開空率(仰角25°以上) %"),
+            ("lidar_open_fov_pct", "LiDAR 開空率(アンテナ視野内) %"),
+            ("lidar_dish_el_deg", "アンテナ指向 仰角 (LiDAR) °"),
+            ("sat_n_fov_clear_mean", "使える&遮蔽なし衛星数 平均"),
+            ("cond_loss_clear_le1_pct", "上記≤1機の秒のロス %"),
+            ("cond_loss_clear_ge2_pct", "上記≥2機の秒のロス %"),
+            ("openai_ttft_ms", "OpenAI TTFT ms"),
             ("verdict", "相棒君 運用判定")]
     print("\n========== 結果サマリ ==========")
     for k, label in keys:

@@ -5,6 +5,7 @@
     {"label": "cloudflare", "host": "127.0.0.1", "port": 8765, "method": "tcp", "interval_s": 0.5}
   ],
   "dish_grpc_target": "127.0.0.1:9",
+  "lidar": {"model": "l2", "l2": {"local_ip": "127.0.0.1", "local_port": 6201}, "prescan_s": 4, "fov_min_el_deg": {"l2": -5}},
   "plan": {
     "idle_before_s": 5, "web_latency_repeats": 1, "web_latency_hosts": ["localhost"],
     "throughput_rounds": 1,

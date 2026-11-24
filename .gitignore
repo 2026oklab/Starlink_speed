@@ -17,6 +17,12 @@ tools/*.zip
 tools/*.md
 !tools/README.md
 
+# Downloaded satellite orbits (each trial keeps the TLEs it used)
+cache/
+
+# Pre-trial LiDAR scans (each trial keeps a copy of the scan it used)
+results/lidar_scans/
+
 # Temporary
 *.tmp
 results/**/_tmp/

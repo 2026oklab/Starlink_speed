@@ -356,6 +356,14 @@ def analyze_trial(trial: Path, plots: bool = True) -> Dict[str, Any]:
         s["wifi_band"] = next((r.get("band") for r in wifi if r.get("band")), None)
 
     s["verdict"] = verdict(s)
+
+    # LiDAR environment + satellite geometry joined with the measurements
+    try:
+        from . import conditions
+        from .common import load_config
+        s.update(conditions.analyze(trial, s, meta, load_config(), plots))
+    except Exception as e:  # noqa: BLE001
+        print(f"  conditions error: {e.__class__.__name__}: {e}")
     write_json(trial / "summary.json", s)
     if plots:
         try:
@@ -591,11 +599,15 @@ def write_trial_report(trial: Path, s: Dict[str, Any], meta: Dict[str, Any]) -> 
         L.append("| ホスト | DNS | TCP | TLS | TTFB | 合計 |\n|---|---|---|---|---|---|")
         for h, v in s["web"].items():
             L.append(f"| {h} | {_v(v['dns_ms'])} | {_v(v['tcp_ms'])} | {_v(v['tls_ms'])} | {_v(v['ttfb_ms'])} | {_v(v['total_ms'])} |")
+    L += _lidar_sat_report(s)
     figs = [("timeline.png", "時系列 (遅延・アンテナ通信量・ロス)"),
             ("handover_cycle.png", "15秒周期で折り返した遅延とロス"),
             ("throughput_timeline.png", "スループットの時間変化"),
             ("image_transfer.png", "写真1枚の転送時間"),
-            ("rtt_cdf.png", "遅延の累積分布")]
+            ("rtt_cdf.png", "遅延の累積分布"),
+            ("sky_lidar_sats.png", "LiDAR の遮蔽マスクと衛星の軌跡 (北が上・東が右, 中心=天頂, ★=アンテナ指向, 破線=アンテナ視野)"),
+            ("conditions_timeline.png", "使える衛星数と通信状態の時系列"),
+            ("loss_vs_clear_sats.png", "遮蔽されていない衛星数別のロス率")]
     L.append("\n## 図\n")
     for f, cap in figs:
         if (trial / "figures" / f).exists():
@@ -611,6 +623,72 @@ def write_trial_report(trial: Path, s: Dict[str, Any], meta: Dict[str, Any]) -> 
             L.append(f"- [`{f.name}`]({f.name}) ({f.stat().st_size / 1024:.0f} kB)")
     L.append("\n各列の意味は [docs/DATA_DICTIONARY.md](../../../docs/DATA_DICTIONARY.md) を参照。")
     (trial / "report.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+def _lidar_sat_report(s: Dict[str, Any]) -> List[str]:
+    L: List[str] = []
+    if any(k.startswith("lidar_") for k in s):
+        L.append("\n## LiDAR による周辺環境\n")
+        L.append("| 指標 | 値 |\n|---|---|")
+        if s.get("lidar_note"):
+            L.append(f"> {s['lidar_note']}\n")
+        for k, label in (("lidar_source", "センサ"), ("lidar_mount", "設置 (dish_center=アンテナ面中央)"),
+                         ("lidar_capture", "取得方法 (pre_trial_scan=計測前にスキャンして LiDAR を外した)"),
+                         ("lidar_scan_to_trial_min", "スキャン終了から計測開始まで (分)"),
+                         ("lidar_scan_dish_moved_deg", "スキャン時と計測時のアンテナ向きの差 (°)"),
+                         ("lidar_scan_s", "記録秒数"),
+                         ("lidar_open_sky_pct", "開空率 (立体角, 仰角0°以上, %)"),
+                         ("lidar_open_ratio_pct", "開空率 (魚眼写真と同じ面積定義, %)"),
+                         ("lidar_open_above_25deg_pct", "仰角25°以上の開空率 (%)"),
+                         ("lidar_open_fov_pct", "アンテナ視野内(仰角25°以上)の開空率 (%)"),
+                         ("lidar_porous_above_25deg_pct", "部分的な遮蔽(枝葉など) 仰角25°以上 (%)"),
+                         ("lidar_unobserved_above_25deg_pct", "LiDAR の視野外で未観測 仰角25°以上 (%)"),
+                         ("lidar_unobserved_fov_pct", "LiDAR の視野外で未観測 アンテナ視野内 (%)"),
+                         ("lidar_blocked25_dyn_median_pct", "5秒窓の遮蔽率 中央値 (人・車など含む, %)"),
+                         ("lidar_dish_tilt_deg", "アンテナ面の傾き (°)"), ("lidar_dish_el_deg", "アンテナ指向 仰角 (LiDAR, °)"),
+                         ("dish_elevation", "アンテナ指向 仰角 (アンテナ申告, °)"),
+                         ("lidar_dish_az_deg", "アンテナ指向 方位 (LiDAR, °)"), ("dish_azimuth", "アンテナ指向 方位 (アンテナ申告, °)"),
+                         ("lidar_heading_deg", "LiDAR x軸の方位 (°)"), ("lidar_heading_source", "方位の決め方"),
+                         ("lidar_tilt_deg", "LiDAR 本体の傾き (°)"), ("lidar_tilt_change_deg", "計測中の傾き変化 (°, 風・振動)")):
+            if s.get(k) is not None:
+                L.append(f"| {label} | {_v(s.get(k))} |")
+        if s.get("lidar_by_sector_25deg"):
+            sec = s["lidar_by_sector_25deg"]
+            L.append("\n方位別の開空率 (仰角25°以上, %): " + " / ".join(f"{k} {_v(v)}" for k, v in sec.items()))
+        if s.get("lidar_nearest_obstacle_m"):
+            L.append("\n方位別の最寄り障害物 (仰角10°以上, 水平距離 m): " +
+                     " / ".join(f"{k} {_v(v)}" for k, v in s["lidar_nearest_obstacle_m"].items()))
+    if any(k.startswith(("sat_", "cond_")) for k in s):
+        L.append("\n## 衛星の位置関係と通信状態\n")
+        if s.get("sat_note"):
+            L.append(f"> {s['sat_note']}\n")
+        L.append("| 指標 | 値 |\n|---|---|")
+        for k, label in (("sat_propagator", "軌道計算"), ("sat_tle_age_days", "TLE の古さ (日)"),
+                         ("sat_boresight_source", "アンテナ指向の出典"),
+                         ("sat_n_vis_mean", f"仰角{_v(s.get('sat_min_elevation_deg'))}°以上の衛星数 平均"),
+                         ("sat_n_fov_mean", "アンテナ視野内の衛星数 平均"),
+                         ("sat_n_fov_clear_mean", "そのうち LiDAR で遮蔽なし 平均"),
+                         ("sat_frac_fov_clear_mean", "遮蔽なしの割合 平均 (未観測方向を除く)"),
+                         ("sat_n_fov_unobserved_mean", "LiDAR 未観測方向にいる衛星 平均"),
+                         ("sat_zero_clear_pct", "遮蔽なし衛星が0機の時間 (%)"),
+                         ("sat_n_fov_clear_map_mean", "アンテナ障害物マップで遮蔽なし 平均"),
+                         ("cond_loss_clear_le1_pct", "遮蔽なし衛星≤1機の秒のロス率 (%)"),
+                         ("cond_loss_clear_ge2_pct", "遮蔽なし衛星≥2機の秒のロス率 (%)"),
+                         ("cond_rho_slot_fracclear_loss", "15秒スロット: 遮蔽なし割合とロス率の順位相関"),
+                         ("cond_rho_slot_nclear_dishdrop", "15秒スロット: 遮蔽なし衛星数とアンテナロスの順位相関"),
+                         ("cond_rho_slot_nclear_down", "15秒スロット: 遮蔽なし衛星数と下り速度の順位相関"),
+                         ("cond_rho_slot_lidardyn_loss", "15秒スロット: LiDAR動的遮蔽とロス率の順位相関"),
+                         ("sat_lidar_vs_dishmap_agree_east_right_pct", "LiDAR と障害物マップの一致率 (東=右と仮定, %)"),
+                         ("sat_lidar_vs_dishmap_agree_east_left_pct", "同 (東=左と仮定, %)"),
+                         ("cond_slots", "解析した15秒スロット数")):
+            if s.get(k) is not None:
+                L.append(f"| {label} | {_v(s.get(k))} |")
+        cb = s.get("cond_by_clear_sats")
+        if cb:
+            L.append("\n| 遮蔽なし衛星数 | 秒数 | GWロス % | アンテナロス % |\n|---|---|---|---|")
+            for k, v in cb.items():
+                L.append(f"| {k} | {v['seconds']} | {_v(v['gw_loss_pct'])} | {_v(v['dish_drop_pct'])} |")
+    return L
 
 
 # ---------------------------------------------------------------- aggregate
@@ -629,6 +707,17 @@ SUMMARY_COLUMNS = [
     "gw_longest_loss_burst_s", "gw_rtt_idle_median_ms", "gw_rtt_loaded_median_ms",
     "inet_rtt_median_ms", "inet_loss_pct", "wifi_hop_rtt_median_ms", "wifi_hop_loss_pct",
     "handover_spike_ms", "handover_loss_first2s_pct", "handover_loss_rest_pct",
+    "lidar_source", "lidar_mount", "lidar_capture", "lidar_scan_to_trial_min", "lidar_scan_dish_moved_deg",
+    "lidar_scan_s", "lidar_unobserved_above_25deg_pct", "lidar_open_sky_pct", "lidar_open_ratio_pct", "lidar_open_above_25deg_pct",
+    "lidar_open_above_40deg_pct", "lidar_open_fov_pct", "lidar_porous_above_25deg_pct",
+    "lidar_blocked25_dyn_median_pct", "lidar_blocked25_dyn_max_pct", "lidar_tilt_deg", "lidar_tilt_change_deg",
+    "lidar_dish_tilt_deg", "lidar_dish_el_deg", "lidar_dish_az_deg", "lidar_dish_el_minus_reported_deg",
+    "lidar_heading_deg", "lidar_heading_source",
+    "dish_azimuth", "dish_elevation",
+    "sat_propagator", "sat_tle_age_days", "sat_boresight_source", "sat_n_vis_mean", "sat_n_fov_mean",
+    "sat_n_fov_clear_mean", "sat_frac_fov_clear_mean", "sat_zero_clear_pct", "sat_n_fov_clear_map_mean",
+    "cond_loss_clear_le1_pct", "cond_loss_clear_ge2_pct", "cond_rho_slot_fracclear_loss",
+    "cond_rho_slot_nclear_dishdrop", "cond_rho_slot_nclear_down", "cond_rho_slot_lidardyn_loss", "cond_slots",
     "openai_model", "openai_success", "openai_ttft_ms", "openai_total_s", "openai_https_setup_ms",
     "ookla_download_mbps", "ookla_upload_mbps", "ookla_ping_ms",
     "wifi_signal_median_pct", "wifi_rx_median_mbps", "wifi_band", "ntp_offset_s", "speed_server",
@@ -650,7 +739,10 @@ def aggregate(reanalyze: bool = False) -> List[Dict[str, Any]]:
         else:
             # metadata.json may have been edited by hand (e.g. sky_open_ratio_pct added later)
             md = (read_json(t / "metadata.json", {}) or {}).get("metadata", {})
-            if any(md.get(k) != s.get(k) for k in ("sky_open_ratio_pct", "site_name", "obstruction_type")):
+            if any(md.get(k) != s.get(k) for k in ("sky_open_ratio_pct", "site_name", "obstruction_type")) or \
+                    any(md.get(k) not in (None, "") and md.get(k) != s.get(k) for k in ("latitude", "longitude")) or \
+                    (md.get("lidar_heading_deg") not in (None, "") and
+                     md.get("lidar_heading_deg") != s.get("lidar_heading_deg")):
                 s = analyze_trial(t, plots=False)
         rows.append(s)
     RESULTS_DIR.mkdir(exist_ok=True)
@@ -663,15 +755,23 @@ def aggregate(reanalyze: bool = False) -> List[Dict[str, Any]]:
         aggregate_plots(rows)
     except Exception as e:  # noqa: BLE001
         print(f"  aggregate plot error: {e.__class__.__name__}: {e}")
+    try:
+        from .conditions import aggregate_slots
+        aggregate_slots(trials, RESULTS_DIR / "slots_all.csv", RESULTS_DIR / "plots" / "slots_loss_vs_clear_sats.png")
+    except Exception as e:  # noqa: BLE001
+        print(f"  slot aggregate error: {e.__class__.__name__}: {e}")
     write_index(rows)
     return rows
 
 
-def _x_open(s: Dict[str, Any]) -> Tuple[Optional[float], Optional[float]]:
+def _x_open(s: Dict[str, Any]) -> Tuple[Optional[float], Optional[float], Optional[float]]:
     manual = fnum(s.get("sky_open_ratio_pct"))
     fo = fnum(s.get("dish_fraction_obstructed"))
     dish = None if fo is None else (1 - fo) * 100
-    return manual, dish
+    lid = fnum(s.get("lidar_open_fov_pct"))
+    if lid is None:
+        lid = fnum(s.get("lidar_open_above_25deg_pct"))
+    return manual, dish, lid
 
 
 AGG_METRICS = [
@@ -691,7 +791,8 @@ def aggregate_plots(rows: List[Dict[str, Any]]) -> None:
     pdir = RESULTS_DIR / "plots"
     pdir.mkdir(exist_ok=True)
     for which, fname, xlabel in ((0, "vs_sky_open_ratio.png", "Sky open ratio (measured) [%]"),
-                                 (1, "vs_dish_unobstructed.png", "Dish-reported unobstructed = (1 - fraction_obstructed) x 100 [%]")):
+                                 (1, "vs_dish_unobstructed.png", "Dish-reported unobstructed = (1 - fraction_obstructed) x 100 [%]"),
+                                 (2, "vs_lidar_open_fov.png", "LiDAR open sky in dish FOV [%]")):
         pts = [(s, _x_open(s)[which]) for s in rows]
         pts = [(s, x) for s, x in pts if x is not None]
         if not pts:
@@ -722,18 +823,20 @@ def write_index(rows: List[Dict[str, Any]]) -> None:
          "> このファイルは `analyze.bat` / `push_results.bat` 実行時に自動で作り直されます。直接編集しないでください。\n",
          f"試行数: **{len(rows)}**　/　全データ: [`summary.csv`](summary.csv)（Excel で開けます）\n"]
     for f, cap in (("vs_sky_open_ratio.png", "開空率(実測)と通信性能"),
-                   ("vs_dish_unobstructed.png", "アンテナ判定の非遮蔽率と通信性能")):
+                   ("vs_dish_unobstructed.png", "アンテナ判定の非遮蔽率と通信性能"),
+                   ("vs_lidar_open_fov.png", "LiDAR で測ったアンテナ視野内の開空率と通信性能"),
+                   ("slots_loss_vs_clear_sats.png", "15秒スロットごとの「遮蔽されていない衛星数」とロス (全試行)")):
         if (RESULTS_DIR / "plots" / f).exists():
             L.append(f"## {cap}\n\n![{cap}](plots/{f})\n")
     L.append("## 試行一覧\n")
-    L.append("| 試行 | 日時 | 地点 | 開空率% | アンテナ遮蔽率 | 下りMbps | 上りMbps | 3MB写真 s | ロス% | 完全断 s/10分 | p95 ms | OpenAI TTFT ms | 判定 |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| 試行 | 日時 | 地点 | 開空率% | LiDAR視野内開空% | アンテナ遮蔽率 | 下りMbps | 上りMbps | 3MB写真 s | ロス% | 完全断 s/10分 | p95 ms | OpenAI TTFT ms | 判定 |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for s in sorted(rows, key=lambda r: r.get("trial_id", ""), reverse=True):
         fo = s.get("dish_fraction_obstructed")
-        L.append("| [{t}](trials/{t}/report.md) | {d} | {site} | {sky} | {fo} | {dl} | {ul} | {i3} | {loss} | {out} | {p95} | {oai} | {v} |".format(
+        L.append("| [{t}](trials/{t}/report.md) | {d} | {site} | {sky} | {lid} | {fo} | {dl} | {ul} | {i3} | {loss} | {out} | {p95} | {oai} | {v} |".format(
             t=s.get("trial_id"), d=(s.get("start_local") or "")[:16].replace("T", " "),
             site=f"{s.get('site_id') or ''} {s.get('site_name') or ''}".strip(),
-            sky=_v(s.get("sky_open_ratio_pct")), fo=_v(None if fo is None else f"{fo * 100:.1f}%"),
+            sky=_v(s.get("sky_open_ratio_pct")), lid=_v(s.get("lidar_open_fov_pct", s.get("lidar_open_above_25deg_pct"))), fo=_v(None if fo is None else f"{fo * 100:.1f}%"),
             dl=_v(s.get("download_multi_mbps")), ul=_v(s.get("upload_multi_mbps")),
             i3=_v(s.get("image_up_3MB_s")), loss=_v(s.get("gw_loss_pct")),
             out=_v(s.get("dish_outage_per10min_s")), p95=_v(s.get("gw_rtt_p95_ms")),
