@@ -1,0 +1,18 @@
+{
+  "scan_site_id": "P364005",
+  "scan_start_unix": 1795572283.6400785,
+  "scan_start_local": "2026-11-25T11:04:43.640+09:00",
+  "scan_end_unix": 1795572343.780684,
+  "scan_dish_azimuth": 71.34174346923828,
+  "scan_dish_elevation": 77.45330047607422,
+  "scan_dish_location": {
+    "latitude": null,
+    "longitude": null,
+    "altitude": null
+  },
+  "scan_dish_error": null,
+  "source": "unitree_l1",
+  "seconds": 60,
+  "mount": "dish_center",
+  "dish_tilt_deg": 14.15
+}

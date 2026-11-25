@@ -1,0 +1,13 @@
+﻿test_id,host,rep,start_unix,time_local,ip,dns_ms,tcp_ms,tls_ms,ttfb_ms,total_ms,tls_version,http_status,success,error
+web_api.openai.com_0,api.openai.com,0,1795574058.4704,2026-11-25T11:34:18.470+09:00,162.159.140.245,35.2,38.0,87.0,94.1,254.3,,HTTP/1.1 421 Misdirected Request,1,
+web_chatgpt.com_0,chatgpt.com,0,1795574058.715,2026-11-25T11:34:18.714+09:00,104.18.32.47,28.0,22.1,74.5,278.3,402.9,,HTTP/1.1 200 OK,1,
+web_www.google.com_0,www.google.com,0,1795574059.13,2026-11-25T11:34:19.129+09:00,142.251.153.119,27.7,21.3,67.2,322.4,438.5,,HTTP/1.1 200 OK,1,
+web_speed.cloudflare.com_0,speed.cloudflare.com,0,1795574059.5557,2026-11-25T11:34:19.555+09:00,172.66.0.218,23.6,18.7,65.1,239.3,346.7,,HTTP/1.1 200 OK,1,
+web_api.openai.com_1,api.openai.com,1,1795574059.9056,2026-11-25T11:34:19.905+09:00,162.159.140.245,0.6,20.8,66.9,93.3,181.6,,HTTP/1.1 421 Misdirected Request,1,
+web_chatgpt.com_1,chatgpt.com,1,1795574060.1001,2026-11-25T11:34:20.100+09:00,104.18.32.47,28.7,22.1,74.5,329.8,455.1,,HTTP/1.1 200 OK,1,
+web_www.google.com_1,www.google.com,1,1795574060.5558,2026-11-25T11:34:20.555+09:00,142.251.153.119,0.7,17.8,71.0,85.8,175.2,,HTTP/1.1 200 OK,1,
+web_speed.cloudflare.com_1,speed.cloudflare.com,1,1795574060.7235,2026-11-25T11:34:20.723+09:00,172.66.0.218,0.7,26.1,66.1,110.0,203.0,,HTTP/1.1 200 OK,1,
+web_api.openai.com_2,api.openai.com,2,1795574060.9285,2026-11-25T11:34:20.928+09:00,162.159.140.245,0.6,25.5,71.0,89.8,187.0,,HTTP/1.1 421 Misdirected Request,1,
+web_chatgpt.com_2,chatgpt.com,2,1795574061.1159,2026-11-25T11:34:21.115+09:00,104.18.32.47,0.7,21.3,67.1,422.7,511.7,,HTTP/1.1 200 OK,1,
+web_www.google.com_2,www.google.com,2,1795574061.6388,2026-11-25T11:34:21.638+09:00,142.251.153.119,0.7,24.5,75.2,329.9,430.2,,HTTP/1.1 200 OK,1,
+web_speed.cloudflare.com_2,speed.cloudflare.com,2,1795574062.0627,2026-11-25T11:34:22.062+09:00,172.66.0.218,0.7,21.2,75.1,113.9,210.9,,HTTP/1.1 200 OK,1,
