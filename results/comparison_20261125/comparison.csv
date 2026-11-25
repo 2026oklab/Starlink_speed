@@ -1,0 +1,5 @@
+﻿trial_id,site_id,visual_open_pct,lidar_open25_pct,lidar_open_fov_pct,dishmap_open_pct,sat_vis_mean,sat_fov_mean,sat_clear_lidar_mean,sat_clear_lidar_min,sat_clear_map_mean,outage_count,outage_s,outage_max_s,outage_per10min_s,partial_drop_s,seconds,gw_loss_pct,dl_multi_mbps,ul_multi_mbps,dl_single_mbps,ul_single_mbps,dl_dip_mbps,ul_dip_mbps,img3mb_up_s,verdict
+20261125_111341_P364005,P364005,,60.6,78.2,98.4,58.2,34.5,24.0,18,2.3,0,0,0,0.0,4,317,0.06,249.0,33.44,236.32,9.65,115.1,21.35,2.32,A 快適
+20261125_113316_P364005,P364005,,62.4,81.0,100.0,64.6,37.6,25.3,19,2.4,0,0,0,0.0,10,310,0.0,262.65,22.15,204.85,9.92,171.73,3.37,2.1,A 快適
+20261125_115912_P2,P2,70.0,36.1,46.8,82.9,63.0,39.0,25.6,20,3.5,0,0,0,0.0,26,319,0.51,251.25,32.33,190.57,11.35,0.51,22.45,2.96,A 快適
+20261125_124445_P3,P3,10.0,19.0,25.5,58.2,64.7,39.8,17.5,13,3.5,5,73,28,129.6,32,338,8.06,218.82,28.33,163.54,11.36,0.0,2.87,3.13,D 困難
