@@ -1,0 +1,4 @@
+﻿trial_id,site_id,duration_s,sats_in_fov,sats_hidden_some_time,sats_hidden_whole_fov_time,sat_seconds_in_fov,sat_seconds_hidden,hidden_share_pct,lidar_open_fov_pct
+20261125_113316_P364005,P364005,312,122,96,7,11725,3836,32.7,81.0
+20261125_115912_P2,P2,321,127,104,17,12519,4293,34.3,46.8
+20261125_124445_P3,P3,339,139,122,28,13509,7583,56.1,25.5
