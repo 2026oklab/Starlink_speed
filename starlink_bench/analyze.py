@@ -242,7 +242,7 @@ def analyze_trial(trial: Path, plots: bool = True) -> Dict[str, Any]:
         "weather": md.get("weather"), "dish_mount": md.get("dish_mount"),
         "map_reset": md.get("map_reset"), "power_source": md.get("power_source"),
         "connection": md.get("connection"), "pc_distance_m": md.get("pc_distance_m"),
-        "latitude": md.get("latitude"), "longitude": md.get("longitude"),
+        "latitude": md.get("latitude"), "longitude": md.get("longitude"), "notes": md.get("notes"),
         "dish_hardware": (meta.get("dish_start") or {}).get("hardware_version"),
         "dish_software": (meta.get("dish_start") or {}).get("software_version"),
         "ntp_offset_s": (meta.get("ntp") or {}).get("offset_s"),
@@ -257,7 +257,10 @@ def analyze_trial(trial: Path, plots: bool = True) -> Dict[str, Any]:
     # ping
     ps = ping_stats(ping)
     s["ping"] = ps
-    gw = next((ps[l] for l in GW_LABELS if l in ps and ps[l]["rtt_median_ms"] is not None), None)
+    # Skip a target that (almost) never answers, e.g. a CGNAT gateway that
+    # filters ICMP but let one stray reply through: it is not a link measure.
+    gw = next((ps[l] for l in GW_LABELS if l in ps and ps[l]["rtt_median_ms"] is not None
+               and (ps[l].get("loss_pct") or 0) < 50), None)
     inet = next((ps[l] for l in INET_LABELS if l in ps and ps[l]["rtt_median_ms"] is not None), None)
     if gw:
         s.update({"gw_label": next(l for l in GW_LABELS if ps.get(l) is gw),
@@ -549,7 +552,10 @@ def write_trial_report(trial: Path, s: Dict[str, Any], meta: Dict[str, Any]) -> 
              f" / PC距離: {_v(s.get('pc_distance_m'), ' m')}")
     L.append(f"- アンテナ: {_v(s.get('dish_hardware'))} (fw {_v(s.get('dish_software'))})"
              f" / 方位 {_v(s.get('dish_azimuth'))}° 仰角 {_v(s.get('dish_elevation'))}°")
-    L.append(f"- PC時計ずれ(NTP): {_v(s.get('ntp_offset_s'), ' s')}\n")
+    L.append(f"- PC時計ずれ(NTP): {_v(s.get('ntp_offset_s'), ' s')}")
+    if s.get("notes"):
+        L.append(f"- メモ: {s['notes']}")
+    L.append("")
     L.append(f"## 判定: **{s.get('verdict')}**  (災害調査支援アプリの写真送信を想定した暫定基準)\n")
     L.append("## 主要指標\n")
     L.append("| 指標 | 値 |\n|---|---|")
