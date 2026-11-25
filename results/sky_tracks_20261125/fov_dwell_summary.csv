@@ -1,4 +1,4 @@
-﻿site_id,n_sats,fov_median_s,fov_mean_s,clear_median_s,clear_mean_s,never_clear
-P364005,122,140.0,133.5,97.5,91.7,2
-P2,127,151.0,144.3,95.0,94.5,8
-P3,138,156.0,146.0,68.0,62.9,9
+﻿site_id,n_sats,fov_median_s,fov_mean_s,longest_clear_median_s,longest_clear_mean_s,never_clear,cut_by_trial_window
+P364005,122,97.0,96.1,44.0,56.1,7,73
+P2,127,103.0,98.6,61.0,60.1,17,76
+P3,139,99.0,97.2,41.0,41.0,28,79
