@@ -1,0 +1,121 @@
+{
+  "trial_id": "20261125_122359_P3",
+  "start_unix": 1795577039.8135936,
+  "start_local": "2026-11-25T12:23:59.813+09:00",
+  "tool_version": "1.1",
+  "quick": false,
+  "plan": {
+    "idle_before_s": 60,
+    "web_latency_repeats": 3,
+    "web_latency_hosts": [
+      "api.openai.com",
+      "chatgpt.com",
+      "www.google.com",
+      "speed.cloudflare.com"
+    ],
+    "throughput_rounds": 2,
+    "download_multi": {
+      "streams": 4,
+      "duration_s": 15
+    },
+    "download_single": {
+      "streams": 1,
+      "duration_s": 15
+    },
+    "upload_multi": {
+      "streams": 4,
+      "duration_s": 15
+    },
+    "upload_single": {
+      "streams": 1,
+      "duration_s": 15
+    },
+    "image_sizes_mb": [
+      0.3,
+      1.0,
+      3.0,
+      6.0
+    ],
+    "image_repeats": 3,
+    "image_download": true,
+    "real_image_upload": true,
+    "openai_vision_repeats": 3,
+    "ookla_runs": 1,
+    "idle_after_s": 60
+  },
+  "metadata": {
+    "operator": "",
+    "site_id": "P3",
+    "site_name": "木の幹に近い位置",
+    "sky_open_ratio_pct": 10.0,
+    "sky_open_method": "visual",
+    "obstruction_type": "trees",
+    "obstruction_detail": "",
+    "map_reset": "yes_5min前",
+    "weather": "",
+    "dish_mount": "",
+    "connection": "wifi",
+    "pc_distance_m": null,
+    "power_source": "",
+    "latitude": 36.400316,
+    "longitude": 140.551757,
+    "lidar_position": "アンテナ面中央",
+    "lidar_heading_deg": null,
+    "notes": "無効試行。計測中ずっと PC の Wi-Fi が Starlink ルーターから切断されていた（dish_local 192.168.100.1 も無応答）。衛星側の断ではない。同じ地点・同じ LiDAR スキャンで再測定した。"
+  },
+  "pc": {
+    "os": "Windows-10-10.0.19044-SP0",
+    "python": "3.12.10",
+    "machine": "AMD64",
+    "active_adapters": "",
+    "pc_ac_power": false,
+    "pc_battery_pct": 47,
+    "pc_battery_saver": true
+  },
+  "ntp": {
+    "server": null,
+    "offset_s": null,
+    "error": "no NTP server reachable"
+  },
+  "wifi_start": {
+    "state": "切断されました"
+  },
+  "dish_start": {
+    "error": "GrpcError: failed to connect to all addresses; last error: UNAVAILABLE: ipv4:192.168.100.1:9200: WSAGetOverlappedResult: Network is unreachable (A socket operati"
+  },
+  "lidar": {
+    "mode": "pre_trial_scan",
+    "scan": "20261125_121510_P3"
+  },
+  "end_unix": 1795577306.3437204,
+  "end_local": "2026-11-25T12:28:26.343+09:00",
+  "duration_s": 266.5,
+  "aborted": false,
+  "ping_counts": {
+    "dish_local": {
+      "sent": 265,
+      "received": 0
+    },
+    "starlink_gw": {
+      "sent": 1321,
+      "received": 0
+    },
+    "cloudflare": {
+      "sent": 1321,
+      "received": 0
+    },
+    "google_dns": {
+      "sent": 265,
+      "received": 0
+    },
+    "cloudflare_tcp": {
+      "sent": 265,
+      "received": 0
+    }
+  },
+  "dish_status_samples": 0,
+  "dish_status_errors": 0,
+  "wifi_end": {
+    "state": "切断されました"
+  }
+}

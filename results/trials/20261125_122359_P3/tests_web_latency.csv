@@ -1,0 +1,13 @@
+﻿test_id,host,rep,start_unix,time_local,ip,dns_ms,tcp_ms,tls_ms,ttfb_ms,total_ms,tls_version,http_status,success,error
+web_api.openai.com_0,api.openai.com,0,1795577102.1922,2026-11-25T12:25:02.192+09:00,,,,,,8.3,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_chatgpt.com_0,chatgpt.com,0,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.9,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_www.google.com_0,www.google.com,0,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.3,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_speed.cloudflare.com_0,speed.cloudflare.com,0,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.4,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_api.openai.com_1,api.openai.com,1,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.3,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_chatgpt.com_1,chatgpt.com,1,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.3,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_www.google.com_1,www.google.com,1,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.3,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_speed.cloudflare.com_1,speed.cloudflare.com,1,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.3,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_api.openai.com_2,api.openai.com,2,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.3,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_chatgpt.com_2,chatgpt.com,2,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.3,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_www.google.com_2,www.google.com,2,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.3,,,0,gaierror: [Errno 11001] getaddrinfo failed
+web_speed.cloudflare.com_2,speed.cloudflare.com,2,1795577102.2006,2026-11-25T12:25:02.200+09:00,,,,,,0.3,,,0,gaierror: [Errno 11001] getaddrinfo failed

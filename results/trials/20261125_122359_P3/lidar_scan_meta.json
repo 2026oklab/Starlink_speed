@@ -1,0 +1,18 @@
+{
+  "scan_site_id": "P3",
+  "scan_start_unix": 1795576511.4266424,
+  "scan_start_local": "2026-11-25T12:15:11.426+09:00",
+  "scan_end_unix": 1795576571.558988,
+  "scan_dish_azimuth": 42.97998809814453,
+  "scan_dish_elevation": 74.667724609375,
+  "scan_dish_location": {
+    "latitude": null,
+    "longitude": null,
+    "altitude": null
+  },
+  "scan_dish_error": null,
+  "source": "unitree_l1",
+  "seconds": 60,
+  "mount": "dish_center",
+  "dish_tilt_deg": 14.79
+}

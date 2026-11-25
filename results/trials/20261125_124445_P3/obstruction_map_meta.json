@@ -1,0 +1,11 @@
+{
+  "num_rows": 123,
+  "num_cols": 123,
+  "min_elevation_deg": 10.0,
+  "max_theta_deg": 80.0,
+  "map_reference_frame": "FRAME_EARTH",
+  "valid_cells": 1013,
+  "clear_cells": 590,
+  "dish_open_ratio": 0.5824284304047384,
+  "note": "dish_open_ratio = cells with snr>=1 / cells with data. The map fills in slowly as satellites pass; a short trial gives a sparse map."
+}

@@ -1,0 +1,179 @@
+{
+  "trial_id": "20261125_115912_P2",
+  "start_unix": 1795575552.44368,
+  "start_local": "2026-11-25T11:59:12.443+09:00",
+  "tool_version": "1.1",
+  "quick": false,
+  "plan": {
+    "idle_before_s": 60,
+    "web_latency_repeats": 3,
+    "web_latency_hosts": [
+      "api.openai.com",
+      "chatgpt.com",
+      "www.google.com",
+      "speed.cloudflare.com"
+    ],
+    "throughput_rounds": 2,
+    "download_multi": {
+      "streams": 4,
+      "duration_s": 15
+    },
+    "download_single": {
+      "streams": 1,
+      "duration_s": 15
+    },
+    "upload_multi": {
+      "streams": 4,
+      "duration_s": 15
+    },
+    "upload_single": {
+      "streams": 1,
+      "duration_s": 15
+    },
+    "image_sizes_mb": [
+      0.3,
+      1.0,
+      3.0,
+      6.0
+    ],
+    "image_repeats": 3,
+    "image_download": true,
+    "real_image_upload": true,
+    "openai_vision_repeats": 3,
+    "ookla_runs": 1,
+    "idle_after_s": 60
+  },
+  "metadata": {
+    "operator": "wa",
+    "site_id": "P2",
+    "site_name": "木の下、開空率0.7(目測)",
+    "sky_open_ratio_pct": 70.0,
+    "sky_open_method": "visual",
+    "obstruction_type": "trees",
+    "obstruction_detail": "",
+    "map_reset": "yes_5min前",
+    "weather": "晴",
+    "dish_mount": "",
+    "connection": "wifi",
+    "pc_distance_m": null,
+    "power_source": "",
+    "latitude": 36.400321,
+    "longitude": 140.551762,
+    "lidar_position": "アンテナ面中央",
+    "lidar_heading_deg": null,
+    "notes": ""
+  },
+  "pc": {
+    "os": "Windows-10-10.0.19044-SP0",
+    "python": "3.12.10",
+    "machine": "AMD64",
+    "active_adapters": "Intel(R) Wi-Fi 6 AX200 160MHz",
+    "pc_ac_power": false,
+    "pc_battery_pct": 51,
+    "pc_battery_saver": true
+  },
+  "ntp": {
+    "server": "ntp.nict.jp",
+    "offset_s": -0.0451,
+    "delay_s": 0.0284
+  },
+  "wifi_start": {
+    "state": "接続されました",
+    "ssid": "Okanet",
+    "bssid": "1e:61:b0:36:9a:e2",
+    "radio_type": "802.11ac",
+    "channel": "100",
+    "rx_mbps": "866.7",
+    "tx_mbps": "866.7",
+    "signal_pct": "93",
+    "authentication": "WPA3-パーソナル"
+  },
+  "dish_start": {
+    "dish_id": "ut21288816-0272640f-daa93b05",
+    "hardware_version": "mini1_pez_proto1",
+    "software_version": "2026.11.06.cr90812.58757",
+    "state": "CONNECTED",
+    "uptime_s": 3632,
+    "fraction_obstructed": 0.002364066196605563,
+    "direction_azimuth": 51.963653564453125,
+    "direction_elevation": 76.66959381103516,
+    "active_alerts": [
+      "alert_obstruction_map_reset"
+    ]
+  },
+  "lidar": {
+    "mode": "pre_trial_scan",
+    "scan": "20261125_114816_P2"
+  },
+  "dish_end": {
+    "history_stats": true,
+    "location": {
+      "latitude": null,
+      "longitude": null,
+      "altitude": null
+    },
+    "obstruction": {
+      "num_rows": 123,
+      "num_cols": 123,
+      "min_elevation_deg": 10.0,
+      "max_theta_deg": 80.0,
+      "map_reference_frame": "FRAME_EARTH",
+      "valid_cells": 602,
+      "clear_cells": 499,
+      "dish_open_ratio": 0.8289036544850499,
+      "note": "dish_open_ratio = cells with snr>=1 / cells with data. The map fills in slowly as satellites pass; a short trial gives a sparse map."
+    },
+    "device": {
+      "dish_id": "ut21288816-0272640f-daa93b05",
+      "hardware_version": "mini1_pez_proto1",
+      "software_version": "2026.11.06.cr90812.58757",
+      "state": "CONNECTED",
+      "uptime_s": 3950,
+      "fraction_obstructed": 0.006079027429223061,
+      "direction_azimuth": 47.58409118652344,
+      "direction_elevation": 77.2900390625,
+      "active_alerts": [
+        "alert_obstruction_map_reset"
+      ]
+    }
+  },
+  "end_unix": 1795575871.3071632,
+  "end_local": "2026-11-25T12:04:31.307+09:00",
+  "duration_s": 318.9,
+  "aborted": false,
+  "ping_counts": {
+    "dish_local": {
+      "sent": 317,
+      "received": 317
+    },
+    "starlink_gw": {
+      "sent": 317,
+      "received": 0
+    },
+    "cloudflare": {
+      "sent": 1562,
+      "received": 1554
+    },
+    "google_dns": {
+      "sent": 317,
+      "received": 314
+    },
+    "cloudflare_tcp": {
+      "sent": 317,
+      "received": 316
+    }
+  },
+  "dish_status_samples": 317,
+  "dish_status_errors": 0,
+  "wifi_end": {
+    "state": "接続されました",
+    "ssid": "Okanet",
+    "bssid": "1e:61:b0:36:9a:e2",
+    "radio_type": "802.11ac",
+    "channel": "100",
+    "rx_mbps": "526.5",
+    "tx_mbps": "866.7",
+    "signal_pct": "94",
+    "authentication": "WPA3-パーソナル"
+  }
+}
